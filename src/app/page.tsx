@@ -1,12 +1,15 @@
 'use client';
 
-import { MarkdownEditor, TimeCard } from "@/components/MarkdownEditor";
+import { MarkdownEditor } from "@/components/MarkdownEditor";
 import { TimeCardCard } from "@/components/TimeCardCard";
+import { TimeCardDeck, TimeCard } from "@/lib/types";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useState } from "react";
 
 export default function Home() {
-  const [cards, setCards] = useState<TimeCard[]>([]);
+  const [deck, setDeck] = useState<TimeCardDeck>(
+    new TimeCardDeck('Default Deck', '# Card 1 - 1m\n\nFoo\n\n# Card 2 - 1m\n\nBar')
+  );
 
   return (
     <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
@@ -16,18 +19,18 @@ export default function Home() {
           <Tabs defaultValue="edit" className="w-full">
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="edit">Edit</TabsTrigger>
-              <TabsTrigger value="preview">Preview</TabsTrigger>
+              <TabsTrigger value="preview">Play</TabsTrigger>
             </TabsList>
             <TabsContent value="edit" className="mt-4">
               <MarkdownEditor
-                initialValue={cards}
-                onCardsChange={setCards}
+                deck={deck}
+                onDeckChange={setDeck}
               />
             </TabsContent>
             <TabsContent value="preview" className="mt-4">
               <div className="grid gap-3">
-                {cards.length > 0 ? (
-                  cards.map((card, index) => (
+                {deck.cards.length > 0 ? (
+                  deck.cards.map((card, index) => (
                     <TimeCardCard key={`${card.title}-${index}`} card={card} />
                   ))
                 ) : (
@@ -39,8 +42,6 @@ export default function Home() {
             </TabsContent>
           </Tabs>
         </div>
-
-
       </main>
     </div>
   );
