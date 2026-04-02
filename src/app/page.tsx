@@ -1,12 +1,13 @@
 'use client';
 
 import { MarkdownEditor } from "@/components/MarkdownEditor";
+import { Player } from "@/components/Player";
 import { TimeCardCard } from "@/components/TimeCardCard";
-import { TimeCardDeck } from "@/lib/types";
+import { TimeCardDeck, TimeCard } from "@/lib/types";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useEffect, useRef, useState } from "react";
 
-import {gzip, ungzip} from 'pako';
+import { gzip, ungzip } from 'pako';
 
 const DEFAULT_DECK = new TimeCardDeck('Default Deck', '# Card 1 - 1m\n\nFoo\n\n# Card 2 - 1m\n\nBar');
 
@@ -89,18 +90,8 @@ export default function Home() {
                 onDeckChange={setDeck}
               />
             </TabsContent>
-            <TabsContent value="preview" className="mt-4">
-              <div className="grid gap-3">
-                {deck.cards.length > 0 ? (
-                  deck.cards.map((card, index) => (
-                    <TimeCardCard key={`${card.title}-${index}`} card={card} />
-                  ))
-                ) : (
-                  <div className="rounded border border-dashed border-neutral-300 p-4 text-sm text-neutral-500 dark:border-neutral-700 dark:text-neutral-400">
-                    No time cards parsed yet.
-                  </div>
-                )}
-              </div>
+            <TabsContent value="preview" className="mt-4 space-y-4">
+              <Player deck={deck} />
             </TabsContent>
           </Tabs>
         </div>
