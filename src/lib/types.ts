@@ -7,6 +7,18 @@ export class TimeCardDeck {
         this.cardMarkdown = cardMarkdown;
     }
 
+    static fromJSON(json: string): TimeCardDeck {
+      const data = JSON.parse(json) as { name: string; cardMarkdown: string };
+      return new TimeCardDeck(data.name, data.cardMarkdown);
+    }
+
+    toJSON(): { name: string; cardMarkdown: string } {
+      return {
+        name: this.name,
+        cardMarkdown: this.cardMarkdown,
+      };
+    }
+
     get cards(): TimeCard[] {
         const lines = this.cardMarkdown.split(/\r?\n/);
         const cards: TimeCard[] = [];
@@ -74,6 +86,19 @@ export class TimeCard {
 
   toMarkdown(): string {
     return `# ${this.title} - ${this.formatDuration()}\n\n${this.description}`;
+  }
+
+  static fromJSON(json: string): TimeCard {
+    const data = JSON.parse(json) as { title: string; description: string; duration: number };
+    return new TimeCard(data.title, data.description, data.duration);
+  }
+
+  toJSON(): { title: string; description: string; duration: number } {
+    return {
+      title: this.title,
+      description: this.description,
+      duration: this.duration,
+    };
   }
 }
 

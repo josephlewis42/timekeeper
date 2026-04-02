@@ -19,7 +19,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
         if (!onDeckChange) return;
 
         onDeckChange(new TimeCardDeck(title, content));
-    }, [content, title]);
+    }, [content, title, onDeckChange]);
 
     return (
         <div className="space-y-3">
