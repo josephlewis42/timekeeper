@@ -1,5 +1,4 @@
 import React from 'react';
-import type { TimeCard } from '@/components/MarkdownEditor';
 import ReactMarkdown from 'react-markdown';
 import {
   Card,
@@ -8,6 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { TimeCard } from '@/lib/types';
 
 const formatDuration = (seconds: number): string => {
   let remaining = seconds;

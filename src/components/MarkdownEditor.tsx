@@ -1,17 +1,9 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import ReactMarkdown from 'react-markdown';
+import React, { useEffect, useState } from 'react';
 import { Textarea } from '@/components/ui/textarea';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { TimeCardCard } from '@/components/TimeCardCard';
-
-export interface TimeCard {
-  title: string;
-  description: string;
-  duration: number;
-}
+import { TimeCard } from '@/lib/types';
 
 interface MarkdownEditorProps {
-  initialValue: string;
+  initialValue: TimeCard[];
   onChange?: (value: string) => void;
   onCardsChange?: (cards: TimeCard[]) => void;
 }
@@ -51,11 +43,7 @@ const parseTimeCards = (markdown: string): TimeCard[] => {
       const rawTitle = headingMatch[1].trim();
       const rawDuration = headingMatch[2].trim();
 
-      current = {
-        title: rawTitle,
-        description: '',
-        duration: parseDurationSeconds(rawDuration),
-      };
+      current = new TimeCard(rawTitle, '', parseDurationSeconds(rawDuration));
       continue;
     }
 
@@ -78,7 +66,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
   onChange,
   onCardsChange,
 }) => {
-  const [value, setValue] = useState(initialValue);
+  const [value, setValue] = useState(initialValue.map(card => card.toMarkdown()).join('\n\n'));
 
   const emitCards = React.useCallback((markdownValue: string) => {
     if (onCardsChange) {
@@ -101,34 +89,13 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
   const cards = parseTimeCards(value);
 
   return (
-    <div className="w-full">
-      <Tabs defaultValue="edit" className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="edit">Edit</TabsTrigger>
-          <TabsTrigger value="preview">Preview</TabsTrigger>
-        </TabsList>
-        <TabsContent value="edit" className="mt-4">
-          <Textarea
-            value={value}
-            onChange={handleChange}
-            placeholder="Enter your markdown here..."
-            className="min-h-[300px] font-mono"
-          />
-        </TabsContent>
-        <TabsContent value="preview" className="mt-4">
-          <div className="grid gap-3">
-            {cards.length > 0 ? (
-              cards.map((card, index) => (
-                <TimeCardCard key={`${card.title}-${index}`} card={card} />
-              ))
-            ) : (
-              <div className="rounded border border-dashed border-neutral-300 p-4 text-sm text-neutral-500 dark:border-neutral-700 dark:text-neutral-400">
-                No time cards parsed yet.
-              </div>
-            )}
-          </div>
-        </TabsContent>
-      </Tabs>
-    </div>
+    <>
+        <Textarea
+        value={value}
+        onChange={handleChange}
+        placeholder="Enter your markdown here..."
+        className="min-h-[300px] font-mono"
+        />
+    </>
   );
 };
