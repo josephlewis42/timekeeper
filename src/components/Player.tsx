@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { TimeCardDeck } from '@/lib/types';
 import { TimeCardCard } from './TimeCardCard';
+import { Play, Pause, SkipForward, SkipBack } from 'lucide-react';
+import { Duration } from './Duration';
 
 interface PlayerProps {
   deck: TimeCardDeck;
@@ -69,7 +71,7 @@ export const Player: React.FC<PlayerProps> = ({ deck }) => {
 
   useEffect(() => {
     if (activeCardRef.current) {
-      activeCardRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      activeCardRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }, [currentCardIndex]);
 
@@ -95,10 +97,6 @@ export const Player: React.FC<PlayerProps> = ({ deck }) => {
 
   const skipBack = () => gotoCard(Math.max(0, currentCardIndex - 1));
   const skipForward = () => gotoCard(Math.min(deck.cards.length - 1, currentCardIndex + 1));
-  const restart = () => {
-    setElapsed(0);
-    setIsPlaying(false);
-  };
 
   if (deck.cards.length === 0) {
     return <div className="rounded border border-dashed border-neutral-300 p-4 text-sm text-neutral-500">No cards in deck to play.</div>;
@@ -107,26 +105,51 @@ export const Player: React.FC<PlayerProps> = ({ deck }) => {
   const currentCard = deck.cards[currentCardIndex];
 
   return (
-    <div className="space-y-4 rounded-lg border border-neutral-200 p-4 shadow-sm dark:border-neutral-700 dark:bg-neutral-900">
-      <div className="flex flex-wrap items-center gap-2">
-        <button onClick={restart} className="rounded border border-neutral-300 px-3 py-1 text-sm hover:bg-neutral-100 dark:border-neutral-700">
-          Restart
-        </button>
-        <button onClick={skipBack} className="rounded border border-neutral-300 px-3 py-1 text-sm hover:bg-neutral-100 dark:border-neutral-700">
-          Back
-        </button>
-        <button onClick={togglePlayPause} className="rounded bg-blue-600 px-3 py-1 text-sm font-semibold text-white hover:bg-blue-700">
-          {isPlaying ? 'Pause' : 'Play'}
-        </button>
-        <button onClick={skipForward} className="rounded border border-neutral-300 px-3 py-1 text-sm hover:bg-neutral-100 dark:border-neutral-700">
-          Forward
-        </button>
-        <div className="ml-auto text-sm text-neutral-600 dark:text-neutral-300">
-          {formatSeconds(elapsed)} / {formatSeconds(totalDuration)}
-        </div>
+    <div className="flex flex-col">
+      {/* Progress Numeric Value */}
+      <div className="grow overflow-y-auto rounded border border-neutral-200 p-2 dark:border-neutral-700">
+          {deck.cards.map((card, index) => {
+              const active = index === currentCardIndex;
+
+              if (active) {
+                  return <div ref={activeCardRef} key={`${card.title}-${index}`}><TimeCardCard  card={card} /></div>;
+              }
+
+              return (
+                  <TimeCardCard key={`${card.title}-${index}`} card={card} />
+              );
+          })}
+
+          <div style={{ height: '100%' }} />
       </div>
 
-      <div className="space-y-2">
+
+      <div className="space-y-0">
+        <div className="flex h-5 w-full overflow-hidden border border-neutral-300 dark:border-neutral-700">
+          {deck.cards.map((card, index) => {
+            const width = totalDuration > 0 ? (card.duration / totalDuration) * 100 : 0;
+            const active = index === currentCardIndex;
+
+            return (
+              <button
+                key={`${card.title}-${index}`}
+                type="button"
+                onClick={() => gotoCard(index)}
+                className={`relative flex items-center text-xs font-medium text-neutral-700 hover:text-neutral-900 dark:text-neutral-200 dark:hover:text-white ${active ? 'bg-blue-100 dark:bg-blue-900/30 border-blue-500' : 'bg-neutral-100 dark:bg-neutral-800'} border-r border-neutral-200 dark:border-neutral-700`}
+                style={{
+                  width: `${width}%`,
+                  minWidth: '50px',
+                }}
+              >
+                <span className="max-w-full overflow-hidden text-ellipsis whitespace-nowrap px-2">
+                  {card.title}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Play Bar */}
         <input
           type="range"
           min={0}
@@ -135,18 +158,32 @@ export const Player: React.FC<PlayerProps> = ({ deck }) => {
           onChange={(event) => setDeckElapsed(Number(event.target.value))}
           className="w-full"
         />
-        <div className="text-xs text-neutral-500 dark:text-neutral-400">
-          Card {currentCardIndex + 1}/{deck.cards.length} • {currentCard.title} • {formatSeconds(cardElapsed)}/{formatSeconds(currentCard.duration)}
+        {/* Play Buttons */}
+        <div className="flex">
+          <div className="ml-auto text-sm text-neutral-600 dark:text-neutral-300">
+            <Duration durationSeconds={elapsed} />
+          </div>
+
+          <div className="grow">
+            <div className="flex justify-center gap-2">
+              <button onClick={skipBack} className="rounded border border-neutral-300 px-3 py-1 text-sm hover:bg-neutral-100 dark:border-neutral-700">
+                <SkipBack />
+              </button>
+              <button onClick={togglePlayPause} className="rounded border border-blue-500 px-3 py-1 text-sm font-semibold text-blue-600 hover:bg-neutral-100">
+                {isPlaying ? <Pause /> : <Play />}
+              </button>
+              <button onClick={skipForward} className="rounded border border-neutral-300 px-3 py-1 text-sm hover:bg-neutral-100 dark:border-neutral-700">
+                <SkipForward />
+              </button>
+            </div>
+          </div>
+
+          <div className="ml-auto text-sm text-neutral-600 dark:text-neutral-300">
+            <Duration durationSeconds={totalDuration} />
+          </div>
         </div>
       </div>
 
-      <div className="h-64 overflow-y-auto rounded border border-neutral-200 p-2 dark:border-neutral-700">
-        {deck.cards.map((card, index) => {
-          return (
-            <TimeCardCard key={`${card.title}-${index}`} card={card} />
-          );
-        })}
-      </div>
     </div>
   );
 };

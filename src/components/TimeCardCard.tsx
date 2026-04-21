@@ -8,6 +8,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { TimeCard } from '@/lib/types';
+import { Duration } from './Duration';
 
 const formatDuration = (seconds: number): string => {
   let remaining = seconds;
@@ -33,7 +34,9 @@ export const TimeCardCard: React.FC<TimeCardCardProps> = ({ card }) => (
     <Card>
         <CardHeader>
             <CardTitle className="text-lg font-semibold text-neutral-900 dark:text-neutral-100">{card.title}</CardTitle>
-            <CardAction className="text-sm font-medium text-neutral-500 dark:text-neutral-400">{formatDuration(card.duration)}</CardAction>
+            <CardAction className="text-sm font-medium text-neutral-500 dark:text-neutral-400">
+              <Duration durationSeconds={card.duration} />
+            </CardAction>
         </CardHeader>
         <CardContent>
                 <ReactMarkdown>{card.description}</ReactMarkdown>
